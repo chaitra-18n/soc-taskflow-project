@@ -1,0 +1,181 @@
+{
+  "evaluation": "GroupShuffleSplit by simulation session, 30% held-out sessions",
+  "n_samples": 1962,
+  "n_train": 1274,
+  "n_test": 688,
+  "class_counts": {
+    "benign": 1086,
+    "web_attack": 258,
+    "brute_force": 237,
+    "port_scan": 192,
+    "dos_flood": 189
+  },
+  "random_forest": {
+    "accuracy": 0.9941860465116279,
+    "macro_f1": 0.9955674405413071,
+    "per_class": {
+      "benign": {
+        "precision": 1.0,
+        "recall": 0.9908,
+        "f1-score": 0.9954,
+        "support": 435.0
+      },
+      "brute_force": {
+        "precision": 0.9655,
+        "recall": 1.0,
+        "f1-score": 0.9825,
+        "support": 112.0
+      },
+      "dos_flood": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 21.0
+      },
+      "port_scan": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 36.0
+      },
+      "web_attack": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 84.0
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "benign",
+        "brute_force",
+        "dos_flood",
+        "port_scan",
+        "web_attack"
+      ],
+      "matrix": [
+        [
+          431,
+          4,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          112,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          21,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          36,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          84
+        ]
+      ]
+    }
+  },
+  "isolation_forest": {
+    "roc_auc_attack_vs_benign": 0.9066194175639453,
+    "fitted_on": "benign windows only"
+  },
+  "feature_importance": [
+    {
+      "feature": "app_mean_interarrival",
+      "importance": 0.112
+    },
+    {
+      "feature": "app_suspicious_count",
+      "importance": 0.0984
+    },
+    {
+      "feature": "app_failed_logins",
+      "importance": 0.0979
+    },
+    {
+      "feature": "app_distinct_endpoints",
+      "importance": 0.0776
+    },
+    {
+      "feature": "app_request_count",
+      "importance": 0.0754
+    },
+    {
+      "feature": "app_request_rate",
+      "importance": 0.0681
+    },
+    {
+      "feature": "app_not_found_count",
+      "importance": 0.0556
+    },
+    {
+      "feature": "net_non_service_ports",
+      "importance": 0.0516
+    },
+    {
+      "feature": "app_unauthorized_count",
+      "importance": 0.0516
+    },
+    {
+      "feature": "app_4xx_ratio",
+      "importance": 0.0446
+    },
+    {
+      "feature": "net_conn_count",
+      "importance": 0.0443
+    },
+    {
+      "feature": "app_interarrival_cv",
+      "importance": 0.039
+    },
+    {
+      "feature": "net_conn_rate",
+      "importance": 0.0369
+    },
+    {
+      "feature": "net_distinct_dst_ports",
+      "importance": 0.0367
+    },
+    {
+      "feature": "net_failed_ratio",
+      "importance": 0.0357
+    },
+    {
+      "feature": "app_failed_login_ratio",
+      "importance": 0.0317
+    },
+    {
+      "feature": "app_login_success",
+      "importance": 0.0304
+    },
+    {
+      "feature": "app_distinct_usernames_failed",
+      "importance": 0.0125
+    },
+    {
+      "feature": "net_half_open_count",
+      "importance": 0.0
+    },
+    {
+      "feature": "app_5xx_count",
+      "importance": 0.0
+    }
+  ]
+}

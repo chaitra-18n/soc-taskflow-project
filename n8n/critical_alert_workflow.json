@@ -1,0 +1,98 @@
+{
+  "name": "Sentinel SOC - Critical Alert Notification",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "soc-critical-alert",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "6b0f2b5e-1c1e-4a51-9a10-000000000001",
+      "name": "SOC Alert Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "webhookId": "5d3c6f4e-sentinel-soc-critical-alert"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "loose" },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.body.severity }}",
+              "rightValue": "critical",
+              "operator": { "type": "string", "operation": "equals" }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "6b0f2b5e-1c1e-4a51-9a10-000000000002",
+      "name": "Is Critical?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "a1", "name": "subject", "type": "string",
+              "value": "=[SOC {{ $json.body.severity.toUpperCase() }}] {{ $json.body.threat_category }} from {{ $json.body.source_ip }}" },
+            { "id": "a2", "name": "message", "type": "string",
+              "value": "=Sentinel SOC raised a {{ $json.body.severity }} alert.\n\nAlert: {{ $json.body.alert_id }}\nIncident: {{ $json.body.incident_id }}\nThreat category: {{ $json.body.threat_category }}\nSeverity: {{ $json.body.severity }} (risk {{ $json.body.risk_score }}/100)\nSource IP: {{ $json.body.source_ip }}\nTimestamp: {{ $json.body.timestamp }}\n\nIncident details:\n{{ $json.body.incident.explanation }}\n\nEvents: {{ $json.body.incident.event_count }} ({{ $json.body.incident.event_types.join(', ') }})\n\nRecommended actions:\n- {{ $json.body.recommended_actions.join('\\n- ') }}\n\nOpen in dashboard: {{ $json.body.dashboard_url }}\n\nNo automatic blocking was performed. An administrator must approve any response in the SOC dashboard." }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6b0f2b5e-1c1e-4a51-9a10-000000000003",
+      "name": "Format Notification",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [700, 200]
+    },
+    {
+      "parameters": {
+        "fromEmail": "soc-alerts@example.com",
+        "toEmail": "security-team@example.com",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "text",
+        "text": "={{ $json.message }}",
+        "options": {}
+      },
+      "id": "6b0f2b5e-1c1e-4a51-9a10-000000000004",
+      "name": "Send Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [940, 200],
+      "credentials": { "smtp": { "id": "REPLACE_WITH_YOUR_SMTP_CREDENTIAL_ID", "name": "SOC SMTP" } },
+      "disabled": true
+    },
+    {
+      "parameters": {},
+      "id": "6b0f2b5e-1c1e-4a51-9a10-000000000005",
+      "name": "Non-critical (ignore)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [700, 420]
+    }
+  ],
+  "connections": {
+    "SOC Alert Webhook": { "main": [[{ "node": "Is Critical?", "type": "main", "index": 0 }]] },
+    "Is Critical?": {
+      "main": [
+        [{ "node": "Format Notification", "type": "main", "index": 0 }],
+        [{ "node": "Non-critical (ignore)", "type": "main", "index": 0 }]
+      ]
+    },
+    "Format Notification": { "main": [[{ "node": "Send Email", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "pinData": {},
+  "meta": { "templateCredsSetupCompleted": false }
+}

@@ -1,0 +1,708 @@
+[
+  {
+    "n": 1,
+    "title": "Normal user registration",
+    "input": "POST /api/auth/register as e2e445 from 127.0.5.10",
+    "checks": {
+      "http_201": true,
+      "user_registered_logged": true,
+      "no_password_in_log": true,
+      "no_incident": true
+    },
+    "evidence": {
+      "log": {
+        "description": "New user registered: e2e445",
+        "endpoint": "/api/auth/register",
+        "event_id": "APP-362bfde1cfea4803",
+        "event_type": "user_registered",
+        "id": 3453,
+        "level": "info",
+        "metadata": {
+          "scenario": "e2e_registration",
+          "traffic_class": "simulated"
+        },
+        "method": "POST",
+        "origin": "live",
+        "source_ip": "127.0.5.10",
+        "source_port": 43941,
+        "status_code": 201,
+        "ts": 1795200446.038,
+        "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36 SentinelSim",
+        "user_id": 26,
+        "username": "e2e445"
+      }
+    },
+    "passed": true
+  },
+  {
+    "n": 2,
+    "title": "Successful login",
+    "input": "login as e2e445, open dashboard, create task, update profile",
+    "checks": {
+      "http_200": true,
+      "login_success_logged": true,
+      "session_created_logged": true,
+      "profile_update_logged": true,
+      "no_alert": true
+    },
+    "evidence": {
+      "log": {
+        "description": "User logged in",
+        "endpoint": "/api/auth/login",
+        "event_id": "APP-2ec86461915f43df",
+        "event_type": "login_success",
+        "id": 3482,
+        "level": "info",
+        "metadata": {
+          "recent_ip_failures": 0,
+          "scenario": "e2e_registration",
+          "traffic_class": "simulated"
+        },
+        "method": "POST",
+        "origin": "live",
+        "source_ip": "127.0.5.10",
+        "source_port": 51457,
+        "status_code": 200,
+        "ts": 1795200448.176,
+        "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36 SentinelSim",
+        "user_id": 26,
+        "username": "e2e445"
+      }
+    },
+    "passed": true
+  },
+  {
+    "n": 3,
+    "title": "Multiple failed login attempts",
+    "input": "40 wrong passwords for 'victim452' from 127.0.5.66 at 8/s ({401: 10, 423: 30})",
+    "checks": {
+      "failed_logins_logged": true,
+      "lockout_logged": true,
+      "app_agent_event": true,
+      "incident_brute_force": true
+    },
+    "evidence": {
+      "failed_login_logs": 40,
+      "sample_log": {
+        "description": "Login attempt on locked account",
+        "endpoint": "/api/auth/login",
+        "event_id": "APP-250bdfc6c2c14bee",
+        "event_type": "login_failed",
+        "id": 3699,
+        "level": "warning",
+        "metadata": {
+          "locked_for_seconds": 293,
+          "reason": "account_locked",
+          "scenario": "e2e_brute_force",
+          "traffic_class": "simulated",
+          "user_exists": true
+        },
+        "method": "POST",
+        "origin": "live",
+        "source_ip": "127.0.5.66",
+        "source_port": 39405,
+        "status_code": 423,
+        "ts": 1795200460.938,
+        "user_agent": "python-requests/2.32 SentinelSim-AttackTool",
+        "user_id": null,
+        "username": "victim452"
+      },
+      "security_events": [
+        [
+          "repeated_failed_login",
+          "high",
+          "Repeated authentication failures: 40 failed logins in 120s against 1 account(s)"
+        ],
+        [
+          "connection_burst",
+          "medium",
+          "Unusual connection burst: 40 connections in 10s"
+        ],
+        [
+          "abnormal_request_rate",
+          "medium",
+          "Abnormal request frequency: 30 API requests in 10s"
+        ],
+        [
+          "repeated_failed_login",
+          "high",
+          "Repeated authentication failures: 15 failed logins in 120s against 1 account(s)"
+        ],
+        [
+          "account_lockout",
+          "medium",
+          "Account 'victim452' locked by the application after repeated failures"
+        ],
+        [
+          "repeated_failed_login",
+          "medium",
+          "Repeated authentication failures: 5 failed logins in 120s against 1 account(s)"
+        ]
+      ],
+      "incident": {
+        "incident_key": "INC-8BF2EE6F4008",
+        "category": "Brute-Force Attack",
+        "severity": "critical",
+        "effective_severity": "critical",
+        "event_types": [
+          "abnormal_request_rate",
+          "account_lockout",
+          "connection_burst",
+          "repeated_failed_login"
+        ],
+        "event_count": 6,
+        "network_event_count": 1,
+        "app_event_count": 5,
+        "correlation_rule": "brute_force_correlated",
+        "risk_score": 100.0,
+        "explanation": "Correlated 5 application, 1 network and 0 ML event(s) from 127.0.5.66 over 8s.\nApplication Agent: Repeated authentication failures: 40 failed logins in 120s against 1 account(s); Account 'victim452' locked by the application after repeated failures; Abnormal request frequency: 30 API requests in 10s\nNetwork Agent: Unusual connection burst: 40 connections in 10s\nRule 'brute_force_correlated': repeated authentication failures coincide with abnormal connection/request volume from the same source \u2192 Brute-Force Attack. Evidence from both network and application layers raised the severity.",
+        "campaign_id": "CMP-608B1B1A5DF2"
+      },
+      "ml": {
+        "ml_class": "brute_force",
+        "confidence": 0.9996,
+        "anomaly_score": 1.0,
+        "risk": 100.0,
+        "severity": "critical",
+        "method": "rule+ml",
+        "explanation": "Random Forest: Brute-Force Attack (p=1.00); Isolation Forest anomaly score 1.00 (more unusual than 100.0% of benign training windows). Strongest signals for this class: failed logins = 40 (benign median 0) [+0.25]; failed / total login attempts = 1 (benign median 0) [+0.07]; distinct endpoints requested = 2 (benign median 8) [+0.07]; mean seconds between requests = 0.2135 (benign median 2.19639) [+0.07].",
+        "threat_category": "Brute-Force Attack"
+      },
+      "alert": {
+        "alert_key": "ALT-4EE4E942BCF2",
+        "severity": "critical",
+        "status": "new",
+        "threat_type": "Brute-Force Attack",
+        "occurrences": 4
+      },
+      "notifications": [
+        {
+          "status": "sent",
+          "attempts": 1,
+          "last_error": null
+        }
+      ]
+    },
+    "passed": true
+  },
+  {
+    "n": 7,
+    "title": "Correlated network and application events",
+    "input": "same brute-force run from 127.0.5.66",
+    "checks": {
+      "has_network_events": true,
+      "has_app_events": true,
+      "cross_source_rule": true,
+      "single_incident": true
+    },
+    "evidence": {
+      "incident": {
+        "incident_key": "INC-8BF2EE6F4008",
+        "category": "Brute-Force Attack",
+        "severity": "critical",
+        "effective_severity": "critical",
+        "event_types": [
+          "abnormal_request_rate",
+          "account_lockout",
+          "connection_burst",
+          "repeated_failed_login"
+        ],
+        "event_count": 6,
+        "network_event_count": 1,
+        "app_event_count": 5,
+        "correlation_rule": "brute_force_correlated",
+        "risk_score": 100.0,
+        "explanation": "Correlated 5 application, 1 network and 0 ML event(s) from 127.0.5.66 over 8s.\nApplication Agent: Repeated authentication failures: 40 failed logins in 120s against 1 account(s); Account 'victim452' locked by the application after repeated failures; Abnormal request frequency: 30 API requests in 10s\nNetwork Agent: Unusual connection burst: 40 connections in 10s\nRule 'brute_force_correlated': repeated authentication failures coincide with abnormal connection/request volume from the same source \u2192 Brute-Force Attack. Evidence from both network and application layers raised the severity.",
+        "campaign_id": "CMP-608B1B1A5DF2"
+      }
+    },
+    "passed": true
+  },
+  {
+    "n": 8,
+    "title": "Threat classification (ML)",
+    "input": "Threat Detection Agent evaluation of INC-8BF2EE6F4008",
+    "checks": {
+      "ml_ran": true,
+      "classified_brute_force": true,
+      "method_rule_plus_ml": true,
+      "explanation_present": true
+    },
+    "evidence": {
+      "ml": {
+        "ml_class": "brute_force",
+        "confidence": 0.9996,
+        "anomaly_score": 1.0,
+        "risk": 100.0,
+        "severity": "critical",
+        "method": "rule+ml",
+        "explanation": "Random Forest: Brute-Force Attack (p=1.00); Isolation Forest anomaly score 1.00 (more unusual than 100.0% of benign training windows). Strongest signals for this class: failed logins = 40 (benign median 0) [+0.25]; failed / total login attempts = 1 (benign median 0) [+0.07]; distinct endpoints requested = 2 (benign median 8) [+0.07]; mean seconds between requests = 0.2135 (benign median 2.19639) [+0.07].",
+        "threat_category": "Brute-Force Attack"
+      }
+    },
+    "passed": true
+  },
+  {
+    "n": 9,
+    "title": "Alert generation",
+    "input": "alert for INC-8BF2EE6F4008",
+    "checks": {
+      "alert_created": true,
+      "severity_high_or_critical": true,
+      "no_duplicate_alerts": true,
+      "n8n_notification": true
+    },
+    "evidence": {
+      "alert": {
+        "alert_key": "ALT-4EE4E942BCF2",
+        "severity": "critical",
+        "status": "new",
+        "threat_type": "Brute-Force Attack",
+        "occurrences": 4
+      },
+      "notification": {
+        "status": "sent",
+        "attempts": 1,
+        "last_error": null
+      }
+    },
+    "passed": true
+  },
+  {
+    "n": 4,
+    "title": "Suspicious API requests",
+    "input": "SQLi/XSS/traversal/cmd payloads, admin probes and IDOR from 127.0.5.77 ({200: 6, 404: 16, 400: 10})",
+    "checks": {
+      "suspicious_logged": true,
+      "unauthorized_logged": true,
+      "app_agent_event": true,
+      "incident_web_attack": true
+    },
+    "evidence": {
+      "sample_log": {
+        "description": "Attack signature detected: sql_injection in query.q",
+        "endpoint": "/api/search",
+        "event_id": "APP-b20609e7d5dc4351",
+        "event_type": "suspicious_request",
+        "id": 3831,
+        "level": "warning",
+        "metadata": {
+          "locations": [
+            "query.q"
+          ],
+          "patterns": [
+            "sql_injection"
+          ],
+          "samples": [
+            "admin'--"
+          ],
+          "scenario": "e2e_web_attack",
+          "signature_severity": "high",
+          "traffic_class": "simulated"
+        },
+        "method": "GET",
+        "origin": "live",
+        "source_ip": "127.0.5.77",
+        "source_port": 59229,
+        "status_code": 400,
+        "ts": 1795200467.416,
+        "user_agent": "python-requests/2.32 SentinelSim-AttackTool",
+        "user_id": 28,
+        "username": "probe3000"
+      },
+      "incident": {
+        "incident_key": "INC-E6885752D263",
+        "category": "Web Application Attack",
+        "severity": "high",
+        "effective_severity": "critical",
+        "event_types": [
+          "abnormal_request_rate",
+          "endpoint_enumeration",
+          "suspicious_api_request",
+          "unauthorized_access"
+        ],
+        "event_count": 5,
+        "network_event_count": 0,
+        "app_event_count": 5,
+        "correlation_rule": "web_attack",
+        "risk_score": 88.9,
+        "explanation": "Correlated 5 application, 0 network and 0 ML event(s) from 127.0.5.77 over 5s.\nApplication Agent: Suspicious API requests: 5 attack signature hit(s) \u2014 xss\u00d73, sql_injection\u00d71, command_injection\u00d71; Unauthorized access attempts: 3 denied requests (idor_attempt=3); Abnormal request frequency: 30 API requests in 10s; Endpoint enumeration: 15 requests for non-existent resources\nRule 'web_attack': attack signatures (injection/traversal/XSS) in API requests \u2192 Web Application Attack.",
+        "campaign_id": null
+      },
+      "ml": {
+        "ml_class": "web_attack",
+        "confidence": 1.0,
+        "anomaly_score": 0.9431,
+        "risk": 88.9,
+        "severity": "critical",
+        "method": "rule+ml",
+        "explanation": "Random Forest: Web Application Attack (p=1.00); Isolation Forest anomaly score 0.94 (more unusual than 94.3% of benign training windows). Strongest signals for this class: attack-signature hits = 16 (benign median 0) [+0.27]; 404 responses = 16 (benign median 0) [+0.16]; access-control denials = 8 (benign median 0) [+0.14]; share of 4xx responses = 0.7429 (benign median 0) [+0.04].",
+        "threat_category": "Web Application Attack"
+      },
+      "alert": {
+        "alert_key": "ALT-1AD76A536AA0",
+        "severity": "critical",
+        "status": "new",
+        "threat_type": "Web Application Attack",
+        "occurrences": 4
+      },
+      "notifications": [
+        {
+          "status": "sent",
+          "attempts": 1,
+          "last_error": null
+        }
+      ]
+    },
+    "passed": true
+  },
+  {
+    "n": 5,
+    "title": "Port scanning (controlled)",
+    "input": "TCP connect scan of ports 1-600 on the lab host from 127.0.5.88",
+    "checks": {
+      "flows_captured": true,
+      "rejected_flows": true,
+      "network_agent_port_scan": true,
+      "incident_port_scan": true,
+      "ml_port_scan": true
+    },
+    "evidence": {
+      "flows": 521,
+      "sample_flow": {
+        "bytes": 0,
+        "capture_source": "scapy",
+        "dst_ip": "127.0.0.1",
+        "dst_port": 521,
+        "duration": 0,
+        "end_ts": 1795200470.7243,
+        "id": 8616,
+        "metadata": {
+          "requests": 0,
+          "scenario": "e2e_port_scan",
+          "traffic_class": "simulated"
+        },
+        "origin": "live",
+        "packets": 2,
+        "protocol": "TCP",
+        "src_ip": "127.0.5.88",
+        "src_port": 37281,
+        "status": "rejected",
+        "tcp_flags": "ACK,RST,SYN",
+        "ts": 1795200470.7243
+      },
+      "incident": {
+        "incident_key": "INC-D44B75CAEDAF",
+        "category": "Port Scan",
+        "severity": "high",
+        "effective_severity": "critical",
+        "event_types": [
+          "connection_burst",
+          "port_scan",
+          "repeated_connection_attempts",
+          "unexpected_port_access"
+        ],
+        "event_count": 9,
+        "network_event_count": 9,
+        "app_event_count": 0,
+        "correlation_rule": "port_scan",
+        "risk_score": 89.2,
+        "explanation": "Correlated 0 application, 9 network and 0 ML event(s) from 127.0.5.88 over 2s.\nNetwork Agent: Connections to 3 non-service ports; Port scan: 150 distinct destination ports probed in 60s (150 refused/half-open); Repeated failed connection attempts: 80 refused/reset in 60s; Unusual connection burst: 320 connections in 10s\nRule 'port_scan': one source probed many destination ports \u2192 Port Scan.",
+        "campaign_id": "CMP-8447A7FED887"
+      },
+      "ml": {
+        "ml_class": "port_scan",
+        "confidence": 1.0,
+        "anomaly_score": 0.96,
+        "risk": 89.2,
+        "severity": "critical",
+        "method": "rule+ml",
+        "explanation": "Random Forest: Port Scan (p=1.00); Isolation Forest anomaly score 0.96 (more unusual than 96.0% of benign training windows). Strongest signals for this class: connections to non-service ports = 129 (benign median 0) [+0.16]; distinct endpoints requested = 0 (benign median 8) [+0.14]; API requests per second = 0 (benign median 0.433333) [+0.12]; distinct destination ports = 129 (benign median 1) [+0.11].",
+        "threat_category": "Port Scan"
+      },
+      "alert": {
+        "alert_key": "ALT-AA8EA9D597B7",
+        "severity": "critical",
+        "status": "new",
+        "threat_type": "Port Scan",
+        "occurrences": 4
+      },
+      "notifications": [
+        {
+          "status": "sent",
+          "attempts": 1,
+          "last_error": null
+        }
+      ]
+    },
+    "passed": true
+  },
+  {
+    "n": 6,
+    "title": "Unusual connection burst",
+    "input": "300 short connections in 8s from 127.0.5.99 ({'ok': 296, 'err': 0})",
+    "checks": {
+      "burst_event": true,
+      "incident_flood": true,
+      "ml_dos": true
+    },
+    "evidence": {
+      "flows": 280,
+      "incident": {
+        "incident_key": "INC-24776C93B81D",
+        "category": "Traffic Flood / DoS Attempt",
+        "severity": "critical",
+        "effective_severity": "critical",
+        "event_types": [
+          "abnormal_request_rate",
+          "connection_burst"
+        ],
+        "event_count": 4,
+        "network_event_count": 2,
+        "app_event_count": 2,
+        "correlation_rule": "traffic_flood",
+        "risk_score": 98.1,
+        "explanation": "Correlated 2 application, 2 network and 0 ML event(s) from 127.0.5.99 over 3s.\nNetwork Agent: Unusual connection burst: 120 connections in 10s\nApplication Agent: Abnormal request frequency: 120 API requests in 10s\nRule 'traffic_flood': abnormal connection or request volume from one source \u2192 Traffic Flood / DoS Attempt. Evidence from both network and application layers raised the severity.",
+        "campaign_id": "CMP-8279FD9FA657"
+      },
+      "ml": {
+        "ml_class": "dos_flood",
+        "confidence": 0.9654,
+        "anomaly_score": 0.971,
+        "risk": 98.1,
+        "severity": "critical",
+        "method": "rule+ml",
+        "explanation": "Random Forest: Traffic Flood / DoS (p=0.97); Isolation Forest anomaly score 0.97 (more unusual than 97.1% of benign training windows). Strongest signals for this class: mean seconds between requests = 0.0351 (benign median 2.19639) [+0.30]; API requests in window = 96 (benign median 26) [+0.15]; API requests per second = 1.6 (benign median 0.433333) [+0.08]; distinct endpoints requested = 3 (benign median 8) [+0.07].",
+        "threat_category": "Traffic Flood / DoS Attempt"
+      },
+      "alert": {
+        "alert_key": "ALT-A98CEA2A9535",
+        "severity": "critical",
+        "status": "new",
+        "threat_type": "Traffic Flood / DoS Attempt",
+        "occurrences": 3
+      },
+      "notifications": [
+        {
+          "status": "sent",
+          "attempts": 1,
+          "last_error": null
+        }
+      ]
+    },
+    "passed": true
+  },
+  {
+    "n": "7b",
+    "title": "Correlated multi-stage attack",
+    "input": "port scan followed by web attacks from 127.0.5.111",
+    "checks": {
+      "one_incident": true,
+      "multi_stage_rule": true
+    },
+    "evidence": {
+      "incident": {
+        "incident_key": "INC-548A7E120C40",
+        "category": "Multi-stage Attack (Recon \u2192 Exploitation)",
+        "severity": "critical",
+        "effective_severity": "critical",
+        "event_types": [
+          "connection_burst",
+          "port_scan",
+          "repeated_connection_attempts",
+          "suspicious_api_request",
+          "unauthorized_access",
+          "unexpected_port_access"
+        ],
+        "event_count": 11,
+        "network_event_count": 8,
+        "app_event_count": 3,
+        "correlation_rule": "multi_stage_attack",
+        "risk_score": 99.1,
+        "explanation": "Correlated 3 application, 8 network and 0 ML event(s) from 127.0.5.111 over 2s.\nNetwork Agent: Connections to 3 non-service ports; Port scan: 150 distinct destination ports probed in 60s (150 refused/half-open); Repeated failed connection attempts: 80 refused/reset in 60s; Unusual connection burst: 120 connections in 10s\nApplication Agent: Suspicious API requests: 5 attack signature hit(s) \u2014 sql_injection\u00d72, command_injection\u00d72, path_traversal\u00d71; Unauthorized access attempts: 3 denied requests (idor_attempt=2, bad_internal_key=1)\nRule 'multi_stage_attack': network reconnaissance (port scan) was followed by application-layer attack activity from the same source \u2192 Multi-stage Attack (Recon \u2192 Exploitation). Evidence from both network and application layers raised the severity.",
+        "campaign_id": "CMP-8447A7FED887"
+      },
+      "ml": {
+        "ml_class": "web_attack",
+        "confidence": 0.575,
+        "anomaly_score": 0.967,
+        "risk": 99.1,
+        "severity": "critical",
+        "method": "rule+ml",
+        "explanation": "Random Forest: Web Application Attack (p=0.57); Isolation Forest anomaly score 0.97 (more unusual than 96.7% of benign training windows). Strongest signals for this class: attack-signature hits = 4 (benign median 0) [+0.20]; 404 responses = 3 (benign median 0) [+0.10]; access-control denials = 3 (benign median 0) [+0.08]; connections to non-service ports = 300 (benign median 0) [-0.03].",
+        "threat_category": "Multi-stage Attack (Recon \u2192 Exploitation)"
+      },
+      "alert": {
+        "alert_key": "ALT-20ADF70D1FB4",
+        "severity": "critical",
+        "status": "new",
+        "threat_type": "Multi-stage Attack (Recon \u2192 Exploitation)",
+        "occurrences": 6
+      },
+      "notifications": [
+        {
+          "status": "sent",
+          "attempts": 1,
+          "last_error": null
+        }
+      ]
+    },
+    "passed": true
+  },
+  {
+    "n": 10,
+    "title": "Alert acknowledgement and resolution",
+    "input": "acknowledge, approve IP block, unblock, resolve alert ALT-1AD76A536AA0",
+    "checks": {
+      "ack_200": true,
+      "block_executed": true,
+      "blocked_ip_gets_403": true,
+      "blocked_request_logged": true,
+      "unblock_executed": true,
+      "resolve_requires_note": true,
+      "resolved": true,
+      "incident_resolved": true
+    },
+    "evidence": {
+      "alert_after": {
+        "status": "resolved",
+        "acknowledged_by": "admin",
+        "resolved_by": "admin",
+        "resolution_note": "Verified payloads rejected by validation; source blocked then released."
+      },
+      "response_actions": [
+        {
+          "action_type": "block_ip",
+          "alert_id": 38,
+          "approved_by": "admin",
+          "created_at": 1795200483.360598,
+          "executed_at": 1795200483.3723543,
+          "id": 7,
+          "incident_id": 38,
+          "reason": "Approved response to alert 38",
+          "result": "target app responded HTTP 200",
+          "status": "executed",
+          "target": "127.0.5.77"
+        },
+        {
+          "action_type": "unblock_ip",
+          "alert_id": 38,
+          "approved_by": "admin",
+          "created_at": 1795200489.3875759,
+          "executed_at": 1795200489.3989213,
+          "id": 8,
+          "incident_id": 38,
+          "reason": "Approved response to alert 38",
+          "result": "target app responded HTTP 200",
+          "status": "executed",
+          "target": "127.0.5.77"
+        }
+      ]
+    },
+    "passed": true
+  },
+  {
+    "n": 11,
+    "title": "Log file upload (CSV / JSON / TXT)",
+    "input": "uploaded ['access_log_synthetic.txt', 'app_logs_captured.jsonl', 'credential_stuffing_synthetic.json', 'firewall_kv_synthetic.txt', 'network_flows_captured.csv']",
+    "checks": {
+      "all_completed": true,
+      "incidents_from_uploads": true
+    },
+    "evidence": {
+      "jobs": {
+        "access_log_synthetic.txt": {
+          "status": "completed",
+          "app_records": 174,
+          "network_records": 0,
+          "skipped": 0,
+          "security_events": 5,
+          "incidents": 2
+        },
+        "app_logs_captured.jsonl": {
+          "status": "completed",
+          "app_records": 87,
+          "network_records": 0,
+          "skipped": 0,
+          "security_events": 4,
+          "incidents": 1
+        },
+        "credential_stuffing_synthetic.json": {
+          "status": "completed",
+          "app_records": 30,
+          "network_records": 0,
+          "skipped": 0,
+          "security_events": 4,
+          "incidents": 1
+        },
+        "firewall_kv_synthetic.txt": {
+          "status": "completed",
+          "app_records": 0,
+          "network_records": 120,
+          "skipped": 0,
+          "security_events": 7,
+          "incidents": 1
+        },
+        "network_flows_captured.csv": {
+          "status": "completed",
+          "app_records": 0,
+          "network_records": 300,
+          "skipped": 0,
+          "security_events": 8,
+          "incidents": 1
+        }
+      }
+    },
+    "passed": true
+  },
+  {
+    "n": 12,
+    "title": "Agent health after all scenarios",
+    "input": "GET /api/agents",
+    "checks": {
+      "all_agents_alive": true,
+      "no_agent_errors": true
+    },
+    "evidence": {
+      "agents": [
+        {
+          "display_name": "Network Agent",
+          "state": "active",
+          "processed": 319,
+          "emitted": 151,
+          "errors": 0
+        },
+        {
+          "display_name": "Application Agent",
+          "state": "active",
+          "processed": 778,
+          "emitted": 110,
+          "errors": 0
+        },
+        {
+          "display_name": "Correlation Agent",
+          "state": "active",
+          "processed": 266,
+          "emitted": 174,
+          "errors": 0
+        },
+        {
+          "display_name": "Threat Detection Agent",
+          "state": "active",
+          "processed": 194,
+          "emitted": 175,
+          "errors": 0
+        },
+        {
+          "display_name": "Alert & Response Agent",
+          "state": "active",
+          "processed": 174,
+          "emitted": 174,
+          "errors": 0
+        }
+      ],
+      "collectors": "scapy"
+    },
+    "passed": true
+  }
+]

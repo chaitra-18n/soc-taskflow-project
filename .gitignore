@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+.env
+**/instance/
+config/.internal_api_key
+**/.secret_key
+**/signing_seed.bin
+*.db
+*.jsonl
+suricata_logs/
+target_app/logs/
+reports/
+*.zip
+*.bak_*
